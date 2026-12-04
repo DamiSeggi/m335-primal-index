@@ -1,0 +1,7 @@
+{
+  "name": "primal-index",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

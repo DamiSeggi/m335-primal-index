@@ -25,4 +25,3 @@ npx cap sync android
 npx cap open android
 ```
 In Android Studio anschliessend auf **Run** (Emulator/Gerät) oder **Build > Build Bundle(s) / APK(s) > Build APK(s)** klicken.
-# m335-primal-index

@@ -84,15 +84,15 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
                   <ion-badge [color]="scoreColor(item.rating_level)" class="score-badge">
                     Primal-Index: {{ item.score }}
                   </ion-badge>
+                  @if (isValidNutriscore(item.nutriscore_grade)) {
+                    <span class="nutri-pill">Nutri {{ item.nutriscore_grade!.toUpperCase() }}</span>
+                  }
                 </div>
                 @if (item.user_note) {
                   <p class="note-text">{{ item.user_note }}</p>
                 }
               </ion-label>
 
-              <ion-button fill="clear" slot="end" (click)="$event.stopPropagation(); editNote(item)">
-                <ion-icon name="pencil" slot="icon-only" class="action-icon"></ion-icon>
-              </ion-button>
               <ion-button fill="clear" color="danger" slot="end" (click)="$event.stopPropagation(); confirmDelete(item)">
                 <ion-icon name="close-outline" slot="icon-only" class="action-icon"></ion-icon>
               </ion-button>
@@ -144,6 +144,17 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
       }
       .score-row {
         margin-top: 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .nutri-pill {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--ion-color-light, #f4f5f8);
+        color: var(--ion-color-primary);
       }
       .score-badge {
         display: inline-flex;
@@ -259,6 +270,10 @@ export class HistoryPage implements ViewWillEnter {
     if (data?.saved) {
       await this.loadHistory();
     }
+  }
+
+  isValidNutriscore(grade?: string | null): boolean {
+    return ['a', 'b', 'c', 'd', 'e'].includes(grade?.toLowerCase() ?? '');
   }
 
   scoreColor(level: ScannedProduct['rating_level']): string {

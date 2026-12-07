@@ -16,7 +16,7 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { closeOutline, checkmarkOutline } from 'ionicons/icons';
+import { closeOutline, checkmarkOutline, pencil } from 'ionicons/icons';
 import { ScannedProduct } from '../../models/product.model';
 import { SupabaseService } from '../../services/supabase.service';
 import { StorageService } from '../../services/storage.service';
@@ -81,10 +81,10 @@ import { StorageService } from '../../services/storage.service';
         </svg>
       </div>
 
-      @if (product.nutriscore_grade) {
+      @if (hasValidNutriscore) {
         <div class="nutriscore-row">
           <span class="nutriscore-dot" [style.background]="nutriscoreColor"></span>
-          <span class="nutriscore-text">Nutri-Score {{ product.nutriscore_grade.toUpperCase() }}</span>
+          <span class="nutriscore-text">Nutri-Score {{ product.nutriscore_grade!.toUpperCase() }}</span>
         </div>
       }
 
@@ -140,18 +140,32 @@ import { StorageService } from '../../services/storage.service';
           placeholder="Eigene Notiz hinzufügen..."
           fill="outline"
           class="note-input"
-          (keyup.enter)="save()"
+          (ionFocus)="isEditingNote = true"
+          (ngModelChange)="isEditingNote = true"
+          (keyup.enter)="save(false)"
         >
-          <ion-button
-            slot="end"
-            fill="clear"
-            (click)="save()"
-            [disabled]="isSaving"
-            color="primary"
-            aria-label="Speichern"
-          >
-            <ion-icon name="checkmark-outline" slot="icon-only"></ion-icon>
-          </ion-button>
+          @if (isEditingNote) {
+            <ion-button
+              slot="end"
+              fill="clear"
+              (click)="save(false)"
+              [disabled]="isSaving"
+              color="primary"
+              aria-label="Speichern"
+            >
+              <ion-icon name="checkmark-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+          } @else {
+            <ion-button
+              slot="end"
+              fill="clear"
+              (click)="isEditingNote = true"
+              color="medium"
+              aria-label="Notiz bearbeiten"
+            >
+              <ion-icon name="pencil" slot="icon-only"></ion-icon>
+            </ion-button>
+          }
         </ion-input>
       </div>
     </ion-content>
@@ -272,19 +286,26 @@ export class ProductCheckModalComponent implements OnInit {
 
   userNote = '';
   isSaving = false;
+  isEditingNote = false;
 
   ngOnInit(): void {
     this.userNote = this.product.user_note ?? '';
   }
 
   constructor() {
-    addIcons({ closeOutline, checkmarkOutline });
+    addIcons({ closeOutline, checkmarkOutline, pencil });
   }
 
   get gaugeColor(): string {
     if (this.product.rating_level === 'good') return '#2dd36f';
     if (this.product.rating_level === 'medium') return '#ffc409';
     return '#eb445a';
+  }
+
+  get hasValidNutriscore(): boolean {
+    return ['a', 'b', 'c', 'd', 'e'].includes(
+      this.product.nutriscore_grade?.toLowerCase() ?? ''
+    );
   }
 
   get nutriscoreColor(): string {
@@ -322,7 +343,7 @@ export class ProductCheckModalComponent implements OnInit {
     return this.modalCtrl.dismiss({ saved });
   }
 
-  async save(): Promise<void> {
+  async save(shouldDismiss = true): Promise<void> {
     if (this.isSaving) return;
     this.isSaving = true;
 
@@ -331,7 +352,10 @@ export class ProductCheckModalComponent implements OnInit {
 
     if (this.product.id && cleanNote === previousNote) {
       this.isSaving = false;
-      await this.dismiss(false);
+      this.isEditingNote = false;
+      if (shouldDismiss) {
+        await this.dismiss(false);
+      }
       return;
     }
 
@@ -340,6 +364,7 @@ export class ProductCheckModalComponent implements OnInit {
 
       if (this.product.id) {
         await this.supabaseService.updateNote(this.product.id, cleanNote);
+        this.product.user_note = cleanNote || null;
         const updatedCache = cached.map((entry) =>
           entry.id === this.product.id
             ? { ...entry, user_note: cleanNote || null }
@@ -353,8 +378,11 @@ export class ProductCheckModalComponent implements OnInit {
           created_at: new Date().toISOString(),
         };
         const saved = await this.supabaseService.saveProduct(toSave);
-        await this.storageService.setCachedHistory([saved ?? toSave, ...cached]);
+        this.product = saved ?? toSave;
+        await this.storageService.setCachedHistory([this.product, ...cached]);
       }
+
+      this.isEditingNote = false;
 
       const toast = await this.toastCtrl.create({
         message: this.product.id ? 'Notiz aktualisiert.' : 'Produkt gespeichert.',
@@ -362,7 +390,9 @@ export class ProductCheckModalComponent implements OnInit {
         position: 'bottom',
       });
       await toast.present();
-      await this.dismiss(true);
+      if (shouldDismiss) {
+        await this.dismiss(true);
+      }
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Unbekannter Fehler';
       const toast = await this.toastCtrl.create({

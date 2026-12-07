@@ -80,7 +80,9 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
                     Score {{ item.score }}
                   </ion-badge>
                   @if (isValidNutriscore(item.nutriscore_grade)) {
-                    <span class="nutri-pill">Nutri {{ item.nutriscore_grade!.toUpperCase() }}</span>
+                    <span class="nutri-pill" [style.background]="nutriscoreColor(item.nutriscore_grade)">
+                      Nutri {{ item.nutriscore_grade!.toUpperCase() }}
+                    </span>
                   }
                 </div>
                 @if (item.user_note) {
@@ -109,24 +111,10 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
       }
       .history-searchbar {
         --border-radius: var(--pi-radius-pill);
-        --box-shadow: var(--pi-shadow-sm);
+        --background: var(--ion-card-background);
+        --box-shadow: none;
         padding: 0;
         margin-bottom: 12px;
-      }
-      ion-list {
-        padding: 0;
-        margin: 0;
-      }
-      .history-item {
-        --padding-start: 16px;
-        --inner-padding-end: 8px;
-        --min-height: 58px;
-      }
-      .history-item:last-child {
-        --border-width: 0;
-      }
-      .history-item ion-label {
-        margin: 10px 0;
       }
       .history-cards {
         display: flex;
@@ -144,6 +132,8 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
         padding: 12px 10px 12px 14px;
         box-shadow: var(--pi-shadow-sm);
         cursor: pointer;
+        transform: translateZ(0);
+        backface-visibility: hidden;
       }
       .card-main {
         flex: 1;
@@ -162,11 +152,11 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
       }
       .nutri-pill {
         font-size: 0.72rem;
-        font-weight: 700;
+        font-weight: 800;
         padding: 2px 8px;
         border-radius: 999px;
-        background: var(--pi-surface-muted, #eaf2f0);
-        color: var(--ion-color-primary);
+        color: #ffffff !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       }
       .empty-title {
         font-size: 1.05rem;
@@ -218,7 +208,7 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
         font-size: 1.35rem;
       }
       .note-text {
-        margin-top: 4px;
+        margin: 10px 0 0;
         font-size: 0.85rem;
         color: var(--ion-color-medium);
       }
@@ -322,6 +312,23 @@ export class HistoryPage implements ViewWillEnter {
 
   isValidNutriscore(grade?: string | null): boolean {
     return ['a', 'b', 'c', 'd', 'e'].includes(grade?.toLowerCase() ?? '');
+  }
+
+  nutriscoreColor(grade?: string | null): string {
+    switch (grade?.toLowerCase()) {
+      case 'a':
+        return '#038141';
+      case 'b':
+        return '#85bb2f';
+      case 'c':
+        return '#d9a400';
+      case 'd':
+        return '#ee8100';
+      case 'e':
+        return '#e63e11';
+      default:
+        return '#6b7280';
+    }
   }
 
   scoreColor(level: ScannedProduct['rating_level']): string {

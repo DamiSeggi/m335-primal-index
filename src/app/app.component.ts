@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular';
 import { NetworkService } from './services/network.service';
+import { StorageService } from './services/storage.service';
 
 @Component({
   selector: 'app-root',
@@ -13,9 +14,12 @@ import { NetworkService } from './services/network.service';
   `,
 })
 export class AppComponent implements OnInit {
-  constructor(private readonly networkService: NetworkService) {}
+  private readonly networkService = inject(NetworkService);
+  private readonly storageService = inject(StorageService);
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     void this.networkService.init();
+    const darkMode = await this.storageService.getDarkMode();
+    document.documentElement.classList.toggle('ion-palette-dark', darkMode);
   }
 }

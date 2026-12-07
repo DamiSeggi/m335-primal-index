@@ -33,5 +33,35 @@
  */
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import "@ionic/angular/css/palettes/dark.system.css";
+@import "@ionic/angular/css/palettes/dark.class.css";
+/* @import "@ionic/angular/css/palettes/dark.system.css"; */
+
+/* Primal-Index Design System Tokens */
+:root {
+  --pi-radius-sm: 12px;
+  --pi-radius-md: 16px;
+  --pi-radius-lg: 24px;
+  --pi-radius-pill: 9999px;
+  --pi-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.06);
+  --pi-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.ion-palette-dark {
+  --pi-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --pi-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.pi-card-list {
+  border-radius: var(--pi-radius-md);
+  box-shadow: var(--pi-shadow-sm);
+  overflow: hidden;
+}
+
+ion-header {
+  box-shadow: none !important;
+  border-bottom: 1px solid var(--ion-border-color, rgba(0, 0, 0, 0.08));
+}
+
+ion-header::after {
+  display: none;
+}

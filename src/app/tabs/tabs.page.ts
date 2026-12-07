@@ -15,7 +15,7 @@ import { settingsOutline, scanOutline, timeOutline } from 'ionicons/icons';
   imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel],
   template: `
     <ion-tabs>
-      <ion-tab-bar slot="bottom">
+      <ion-tab-bar id="main-tab-bar" slot="bottom">
         <ion-tab-button tab="settings" href="/tabs/settings">
           <ion-icon name="settings-outline"></ion-icon>
           <ion-label>Settings</ion-label>

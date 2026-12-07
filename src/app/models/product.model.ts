@@ -12,6 +12,7 @@ export interface OpenFoodFactsProduct {
   product_name?: string;
   brands?: string;
   nutriscore_grade?: string;
+  nova_group?: number;
   additives_n?: number;
   additives_tags?: string[];
   nutriments?: NutritionData;

@@ -194,7 +194,11 @@ export class ScanPage {
       const additivesCount = offProduct.additives_n ?? offProduct.additives_tags?.length ?? 0;
       const { score, ratingLevel } = this.primalIndexService.calculateScore(
         offProduct.nutriments,
-        additivesCount
+        additivesCount,
+        {
+          novaGroup: offProduct.nova_group,
+          nutriscoreGrade: offProduct.nutriscore_grade,
+        }
       );
 
       const scanned: ScannedProduct = {

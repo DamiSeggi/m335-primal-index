@@ -81,6 +81,13 @@ import { StorageService } from '../../services/storage.service';
         </svg>
       </div>
 
+      @if (product.nutriscore_grade) {
+        <div class="nutriscore-row">
+          <span class="nutriscore-dot" [style.background]="nutriscoreColor"></span>
+          <span class="nutriscore-text">Nutri-Score {{ product.nutriscore_grade.toUpperCase() }}</span>
+        </div>
+      }
+
       <!-- Nährwerte -->
       <div class="section-card">
         <p class="section-title">Nährwerte pro 100 g / ml</p>
@@ -182,6 +189,24 @@ import { StorageService } from '../../services/storage.service';
         font-size: 12px;
         fill: var(--ion-color-medium, #666);
       }
+      .nutriscore-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 10px;
+        padding-left: 4px;
+      }
+      .nutriscore-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .nutriscore-text {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ion-text-color, #111);
+      }
       .section-card {
         background: var(--ion-card-background, var(--ion-item-background, #fff));
         border-radius: var(--pi-radius-md);
@@ -260,6 +285,23 @@ export class ProductCheckModalComponent implements OnInit {
     if (this.product.rating_level === 'good') return '#2dd36f';
     if (this.product.rating_level === 'medium') return '#ffc409';
     return '#eb445a';
+  }
+
+  get nutriscoreColor(): string {
+    switch (this.product.nutriscore_grade?.toLowerCase()) {
+      case 'a':
+        return '#038141';
+      case 'b':
+        return '#85bb2f';
+      case 'c':
+        return '#d9a400';
+      case 'd':
+        return '#ee8100';
+      case 'e':
+        return '#e63e11';
+      default:
+        return '#6b7280';
+    }
   }
 
   get dashArray(): string {

@@ -1,4 +1,5 @@
 import { Component, computed, signal, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import {
   IonHeader,
   IonToolbar,
@@ -41,6 +42,7 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
     IonItem,
     IonLabel,
     IonBadge,
+    DatePipe,
   ],
   template: `
     <ion-header>
@@ -72,7 +74,12 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
           @for (item of filteredItems(); track item.id ?? item.barcode + item.created_at) {
             <ion-item button (click)="openDetails(item)" class="history-item">
               <ion-label>
-                <h2 class="product-title">{{ item.product_name }}</h2>
+                <div class="title-row">
+                  <h2 class="product-title">{{ item.product_name }}</h2>
+                  @if (item.created_at) {
+                    <span class="date-text">{{ item.created_at | date:'dd.MM.yy' }}</span>
+                  }
+                </div>
                 <div class="score-row">
                   <ion-badge [color]="scoreColor(item.rating_level)" class="score-badge">
                     Primal-Index: {{ item.score }}
@@ -124,6 +131,12 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
       .history-item ion-label {
         margin: 10px 0;
       }
+      .title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
       .product-title {
         margin: 0;
         font-size: 1rem;
@@ -149,6 +162,12 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
         margin-top: 4px;
         font-size: 0.85rem;
         color: var(--ion-color-medium);
+      }
+      .date-text {
+        font-size: 0.72rem;
+        color: var(--ion-color-medium);
+        white-space: nowrap;
+        flex-shrink: 0;
       }
       .empty-state {
         display: flex;

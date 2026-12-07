@@ -45,6 +45,12 @@ import { ScannedProduct } from '../../models/product.model';
 
     <ion-content class="ion-padding">
       <div class="scan-wrapper">
+        <div class="health-hero">
+          <span class="health-pill">Ernährungs-Tracker</span>
+          <h1 class="hero-title">Lebensmittel scannen</h1>
+          <p class="hero-subtitle">Prüfe Verarbeitungsgrad, Zusatzstoffe &amp; Nährwerte auf einen Blick.</p>
+        </div>
+
         <button
           type="button"
           class="scan-box"
@@ -52,17 +58,21 @@ import { ScannedProduct } from '../../models/product.model';
           [disabled]="isLoading"
         >
           @if (isLoading) {
-            <ion-spinner name="crescent"></ion-spinner>
+            <ion-spinner name="crescent" color="light"></ion-spinner>
           } @else {
-            <ion-icon name="barcode-outline" class="scan-icon"></ion-icon>
-            <span class="scan-text">Scan a barcode</span>
+            <div class="scan-icon-ring">
+              <ion-icon name="barcode-outline" class="scan-icon"></ion-icon>
+            </div>
+            <span class="scan-text">Barcode scannen</span>
+            <span class="scan-subtext">Kamera öffnen</span>
           }
         </button>
 
-        <div class="manual-row">
+        <div class="manual-card">
+          <p class="manual-label">Oder EAN-Code manuell eingeben</p>
           <ion-input
             [(ngModel)]="manualBarcode"
-            placeholder="EAN-Nummer eingeben"
+            placeholder="z. B. 7613034626844"
             inputmode="numeric"
             fill="outline"
             class="ean-input"
@@ -79,60 +89,157 @@ import { ScannedProduct } from '../../models/product.model';
             </ion-button>
           </ion-input>
         </div>
+
+        <div class="legend-strip">
+          <div class="legend-item">
+            <span class="dot dot-good"></span>
+            <span>75–100 Gut</span>
+          </div>
+          <div class="legend-item">
+            <span class="dot dot-medium"></span>
+            <span>45–74 Mittel</span>
+          </div>
+          <div class="legend-item">
+            <span class="dot dot-poor"></span>
+            <span>0–44 Meiden</span>
+          </div>
+        </div>
       </div>
     </ion-content>
   `,
   styles: [
     `
-      .status-badge {
-        margin-right: 12px;
-        font-size: 0.75rem;
-      }
       .scan-wrapper {
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        height: 100%;
-        gap: 24px;
+        min-height: 100%;
+        gap: 20px;
+        padding: 8px 4px 16px;
+      }
+      .health-hero {
+        width: 100%;
+        max-width: 340px;
+        text-align: left;
+      }
+      .health-pill {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--pi-surface-muted, #eaf2f0);
+        color: var(--ion-color-primary);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      .hero-title {
+        margin: 0;
+        font-size: 1.55rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ion-text-color);
+      }
+      .hero-subtitle {
+        margin: 6px 0 0;
+        font-size: 0.88rem;
+        line-height: 1.4;
+        color: var(--ion-color-medium);
       }
       .scan-box {
         width: 100%;
-        max-width: 320px;
-        height: 240px;
-        border-radius: var(--pi-radius-lg);
-        border: 2px dashed var(--ion-color-primary);
-        background: var(--ion-card-background, var(--ion-color-light));
-        color: var(--ion-text-color);
-        box-shadow: var(--pi-shadow-md);
+        max-width: 340px;
+        height: 196px;
+        border-radius: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: #1f6f5b;
+        color: #ffffff;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        gap: 12px;
+        gap: 8px;
         cursor: pointer;
-        transition: transform 0.15s ease;
+        transition: transform 0.15s ease, opacity 0.15s ease;
       }
       .scan-box:active {
         transform: scale(0.98);
       }
+      .scan-icon-ring {
+        width: 68px;
+        height: 68px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 4px;
+      }
       .scan-icon {
-        font-size: 64px;
-        color: var(--ion-color-primary);
+        font-size: 38px;
+        color: #ffffff;
       }
       .scan-text {
-        font-size: 1.05rem;
-        font-weight: 600;
+        font-size: 1.1rem;
+        font-weight: 700;
       }
-      .manual-row {
+      .scan-subtext {
+        font-size: 0.8rem;
+        opacity: 0.88;
+      }
+      .manual-card {
         width: 100%;
-        max-width: 320px;
+        max-width: 340px;
+        background: var(--ion-card-background);
+        border: 1px solid var(--pi-border-subtle, rgba(0, 0, 0, 0.06));
+        border-radius: 20px;
+        padding: 14px;
+        box-shadow: var(--pi-shadow-sm);
+      }
+      .manual-label {
+        margin: 0 0 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ion-color-medium);
       }
       .ean-input {
-        --border-radius: var(--pi-radius-pill);
-        --padding-start: 18px;
-        box-shadow: var(--pi-shadow-sm);
-        border-radius: var(--pi-radius-pill);
+        --border-radius: 14px;
+        --padding-start: 14px;
+        border-radius: 14px;
+      }
+      .legend-strip {
+        width: 100%;
+        max-width: 340px;
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: var(--pi-surface-muted, #eaf2f0);
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--ion-text-color);
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+      .dot-good {
+        background: #16a34a;
+      }
+      .dot-medium {
+        background: #d97706;
+      }
+      .dot-poor {
+        background: #dc2626;
       }
     `,
   ],

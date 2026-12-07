@@ -9,9 +9,6 @@ import {
   IonButton,
   IonIcon,
   IonSearchbar,
-  IonList,
-  IonItem,
-  IonLabel,
   IonBadge,
   AlertController,
   ModalController,
@@ -19,7 +16,7 @@ import {
   ViewWillEnter,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { filterOutline, pencil, closeOutline, searchOutline } from 'ionicons/icons';
+import { filterOutline, closeOutline, searchOutline } from 'ionicons/icons';
 import { ScannedProduct } from '../../models/product.model';
 import { SupabaseService } from '../../services/supabase.service';
 import { StorageService } from '../../services/storage.service';
@@ -38,9 +35,6 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
     IonButton,
     IonIcon,
     IonSearchbar,
-    IonList,
-    IonItem,
-    IonLabel,
     IonBadge,
     DatePipe,
   ],
@@ -67,22 +61,23 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
 
       @if (filteredItems().length === 0) {
         <div class="empty-state">
-          <p>Keine Einträge gefunden.</p>
+          <p class="empty-title">Noch keine Scans</p>
+          <p class="empty-sub">Scanne ein Produkt, um dein Ernährungs-Tagebuch zu füllen.</p>
         </div>
       } @else {
-        <ion-list lines="full" class="ion-no-padding pi-card-list">
+        <div class="history-cards">
           @for (item of filteredItems(); track item.id ?? item.barcode + item.created_at) {
-            <ion-item button (click)="openDetails(item)" class="history-item">
-              <ion-label>
+            <div class="history-card" (click)="openDetails(item)">
+              <div class="card-main">
                 <div class="title-row">
                   <h2 class="product-title">{{ item.product_name }}</h2>
                   @if (item.created_at) {
                     <span class="date-text">{{ item.created_at | date:'dd.MM.yy' }}</span>
                   }
                 </div>
-                <div class="score-row">
+                <div class="meta-row">
                   <ion-badge [color]="scoreColor(item.rating_level)" class="score-badge">
-                    Primal-Index: {{ item.score }}
+                    Score {{ item.score }}
                   </ion-badge>
                   @if (isValidNutriscore(item.nutriscore_grade)) {
                     <span class="nutri-pill">Nutri {{ item.nutriscore_grade!.toUpperCase() }}</span>
@@ -91,14 +86,16 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
                 @if (item.user_note) {
                   <p class="note-text">{{ item.user_note }}</p>
                 }
-              </ion-label>
+              </div>
 
-              <ion-button fill="clear" color="danger" slot="end" (click)="$event.stopPropagation(); confirmDelete(item)">
-                <ion-icon name="close-outline" slot="icon-only" class="action-icon"></ion-icon>
-              </ion-button>
-            </ion-item>
+              <div class="card-actions">
+                <ion-button fill="clear" size="small" color="danger" (click)="$event.stopPropagation(); confirmDelete(item)">
+                  <ion-icon name="close-outline" slot="icon-only" class="action-icon"></ion-icon>
+                </ion-button>
+              </div>
+            </div>
           }
-        </ion-list>
+        </div>
       }
     </ion-content>
   `,
@@ -130,6 +127,57 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
       }
       .history-item ion-label {
         margin: 10px 0;
+      }
+      .history-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .history-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        background: var(--ion-card-background);
+        border: 1px solid var(--pi-border-subtle, rgba(0, 0, 0, 0.06));
+        border-radius: 16px;
+        padding: 12px 10px 12px 14px;
+        box-shadow: var(--pi-shadow-sm);
+        cursor: pointer;
+      }
+      .card-main {
+        flex: 1;
+        min-width: 0;
+      }
+      .card-actions {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      .meta-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .nutri-pill {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--pi-surface-muted, #eaf2f0);
+        color: var(--ion-color-primary);
+      }
+      .empty-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin: 0 0 4px;
+        color: var(--ion-text-color);
+      }
+      .empty-sub {
+        font-size: 0.85rem;
+        margin: 0;
+        color: var(--ion-color-medium);
       }
       .title-row {
         display: flex;
@@ -222,7 +270,7 @@ export class HistoryPage implements ViewWillEnter {
   private readonly toastCtrl = inject(ToastController);
 
   constructor() {
-    addIcons({ filterOutline, pencil, closeOutline, searchOutline });
+    addIcons({ filterOutline, closeOutline, searchOutline });
   }
 
   async ionViewWillEnter(): Promise<void> {
@@ -280,43 +328,6 @@ export class HistoryPage implements ViewWillEnter {
     if (level === 'good') return 'success';
     if (level === 'medium') return 'warning';
     return 'danger';
-  }
-
-  async editNote(item: ScannedProduct): Promise<void> {
-    const alert = await this.alertCtrl.create({
-      header: 'Notiz bearbeiten',
-      inputs: [
-        {
-          name: 'note',
-          type: 'text',
-          value: item.user_note ?? '',
-          placeholder: 'Eigene Notiz',
-        },
-      ],
-      buttons: [
-        { text: 'Abbrechen', role: 'cancel' },
-        {
-          text: 'Speichern',
-          handler: async (data: { note: string }) => {
-            const previousNote = (item.user_note ?? '').trim();
-            const nextNote = (data.note ?? '').trim();
-            if (nextNote === previousNote) {
-              return;
-            }
-            if (item.id && this.networkService.isOnline() && this.supabaseService.isConfigured) {
-              await this.supabaseService.updateNote(item.id, nextNote);
-            }
-            const updated = this.items().map((entry) =>
-              entry === item ? { ...entry, user_note: nextNote || null } : entry
-            );
-            this.items.set(updated);
-            await this.storageService.setCachedHistory(updated);
-            await this.showToast('Notiz aktualisiert.');
-          },
-        },
-      ],
-    });
-    await alert.present();
   }
 
   async confirmDelete(item: ScannedProduct): Promise<void> {

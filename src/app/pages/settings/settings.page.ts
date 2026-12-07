@@ -39,7 +39,8 @@ import { NetworkService } from '../../services/network.service';
     </ion-header>
 
     <ion-content class="ion-padding">
-      <ion-list lines="full" class="ion-no-padding pi-card-list">
+      <p class="section-label">System &amp; Darstellung</p>
+      <ion-list lines="full" class="ion-no-padding pi-card-list section-block">
         <!-- 1. Verbindungsstatus -->
         <ion-item>
           <ion-label>
@@ -61,7 +62,7 @@ import { NetworkService } from '../../services/network.service';
         </ion-item>
 
         <!-- 2. Dark Mode -->
-        <ion-item>
+        <ion-item lines="none">
           <ion-label>Dark Mode</ion-label>
           <ion-toggle
             slot="end"
@@ -69,11 +70,14 @@ import { NetworkService } from '../../services/network.service';
             (ionChange)="toggleDarkMode($event)"
           ></ion-toggle>
         </ion-item>
+      </ion-list>
 
+      <p class="section-label">Speicher &amp; Daten</p>
+      <ion-list lines="full" class="ion-no-padding pi-card-list section-block">
         <!-- 3. Cache -->
         <ion-item>
           <ion-label>Einträge im Cache: {{ cacheCount() }}</ion-label>
-          <ion-button slot="end" fill="outline" color="danger" (click)="clearCache()">
+          <ion-button slot="end" fill="outline" color="danger" size="small" (click)="clearCache()">
             Cache löschen
           </ion-button>
         </ion-item>
@@ -101,6 +105,17 @@ import { NetworkService } from '../../services/network.service';
   `,
   styles: [
     `
+      .section-label {
+        margin: 4px 4px 8px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ion-color-medium);
+      }
+      .section-block {
+        margin-bottom: 20px;
+      }
       .source-desc {
         margin-top: 6px;
         line-height: 1.4;

@@ -6,6 +6,7 @@ interface OpenFoodFactsResponse {
   product?: OpenFoodFactsProduct;
 }
 
+// OpenFoodFactsService: Fetches product data by barcode.
 @Injectable({
   providedIn: 'root',
 })

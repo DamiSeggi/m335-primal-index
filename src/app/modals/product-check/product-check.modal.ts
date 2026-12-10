@@ -22,6 +22,7 @@ import { SupabaseService } from '../../services/supabase.service';
 import { StorageService } from '../../services/storage.service';
 import { NetworkService } from '../../services/network.service';
 
+// ProductCheckModal: Product details, Primal Index gauge and note editing.
 @Component({
   selector: 'app-product-check-modal',
   standalone: true,
@@ -59,7 +60,7 @@ import { NetworkService } from '../../services/network.service';
     </ion-header>
 
     <ion-content class="ion-padding">
-      <!-- Gauge -->
+      <!-- Gauge: Primal Index score display -->
       <div class="gauge-container">
         <svg viewBox="0 0 200 115" class="gauge-svg" aria-label="Primal-Index Gauge">
           <path
@@ -89,7 +90,7 @@ import { NetworkService } from '../../services/network.service';
         </div>
       }
 
-      <!-- Nutrition -->
+      <!-- Nutrition: Values per 100 g/ml -->
       <div class="section-card">
         <p class="section-title">Nutrition per 100 g / ml</p>
         <ion-list lines="full" class="ion-no-padding">
@@ -120,7 +121,7 @@ import { NetworkService } from '../../services/network.service';
         </ion-list>
       </div>
 
-      <!-- Additives -->
+      <!-- Additives: Detected additives -->
       <div class="section-card">
         <p class="section-title">Additives ({{ product.additives_count }})</p>
         @if (additivesTags.length > 0) {
@@ -136,7 +137,7 @@ import { NetworkService } from '../../services/network.service';
         }
       </div>
 
-      <!-- Note + save -->
+      <!-- Note: Personal note input -->
       <div class="note-row">
         <ion-input
           [(ngModel)]="userNote"
@@ -330,7 +331,7 @@ export class ProductCheckModalComponent implements OnInit {
   }
 
   get dashArray(): string {
-    const arcLength = Math.PI * 80; // ~251.33
+    const arcLength = Math.PI * 80;
     const filled = (Math.max(0, Math.min(100, this.product.score)) / 100) * arcLength;
     return `${filled} ${arcLength}`;
   }
@@ -367,7 +368,7 @@ export class ProductCheckModalComponent implements OnInit {
       const cached = await this.storageService.getCachedHistory();
 
       if (!this.networkService.isOnline()) {
-        // Offline: do not query Supabase, use the local cache only.
+        // Offline: Skip Supabase and use the local cache only.
         if (this.product.id) {
           this.product.user_note = cleanNote || null;
           const updatedCache = cached.some((entry) => entry.id === this.product.id)

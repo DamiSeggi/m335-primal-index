@@ -26,6 +26,7 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
 
 type SortMode = 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc';
 
+// HistoryPage: Saved products with search, sorting and deletion.
 @Component({
   selector: 'app-history',
   standalone: true,
@@ -297,7 +298,7 @@ export class HistoryPage implements ViewWillEnter {
           await this.storageService.setCachedHistory(remote);
           return;
         } catch {
-          // Fall back to cache on network error
+          // Fallback: Use local cache on network error.
         }
       }
 

@@ -9,6 +9,7 @@ import {
 import { addIcons } from 'ionicons';
 import { settingsOutline, scanOutline, timeOutline } from 'ionicons/icons';
 
+// TabsPage: Bottom tab navigation with Settings, Scanner and History.
 @Component({
   selector: 'app-tabs',
   standalone: true,

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+// Routes: Tabs layout with Settings, Scanner and History; default is Scanner.
 export const routes: Routes = [
   {
     path: 'tabs',

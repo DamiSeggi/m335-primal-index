@@ -16,6 +16,7 @@ import {
 import { StorageService } from '../../services/storage.service';
 import { NetworkService } from '../../services/network.service';
 
+// SettingsPage: Connection status, dark mode and cache management.
 @Component({
   selector: 'app-settings',
   standalone: true,
@@ -41,7 +42,7 @@ import { NetworkService } from '../../services/network.service';
     <ion-content class="ion-padding">
       <p class="section-label">System &amp; Appearance</p>
       <ion-list lines="full" class="ion-no-padding pi-card-list section-block">
-        <!-- 1. Connection status -->
+        <!-- Connection status: Network state -->
         <ion-item>
           <ion-label>
             <h2>Connection status</h2>
@@ -61,7 +62,7 @@ import { NetworkService } from '../../services/network.service';
           </ion-badge>
         </ion-item>
 
-        <!-- 2. Dark Mode -->
+        <!-- Dark mode: Appearance toggle -->
         <ion-item lines="none">
           <ion-label>Dark Mode</ion-label>
           <ion-toggle
@@ -74,7 +75,7 @@ import { NetworkService } from '../../services/network.service';
 
       <p class="section-label">Storage &amp; Data</p>
       <ion-list lines="full" class="ion-no-padding pi-card-list section-block">
-        <!-- 3. Cache -->
+        <!-- Cache: Local cache management -->
         <ion-item>
           <ion-label>Entries in cache: {{ cacheCount() }}</ion-label>
           <ion-button slot="end" fill="outline" color="danger" size="small" (click)="clearCache()">
@@ -82,7 +83,7 @@ import { NetworkService } from '../../services/network.service';
           </ion-button>
         </ion-item>
 
-        <!-- 4. Data source -->
+        <!-- Data source: Open Food Facts info -->
         <ion-item>
           <ion-label class="ion-text-wrap">
             <h2>Data source: Open Food Facts</h2>
@@ -95,7 +96,7 @@ import { NetworkService } from '../../services/network.service';
           </ion-label>
         </ion-item>
 
-        <!-- 5. Version -->
+        <!-- Version: App version -->
         <ion-item lines="none">
           <ion-label>Version</ion-label>
           <ion-label slot="end" class="ion-text-right version-text">v 1.0</ion-label>

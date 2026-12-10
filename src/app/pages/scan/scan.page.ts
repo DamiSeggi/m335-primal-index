@@ -22,6 +22,7 @@ import { PrimalIndexService } from '../../services/primal-index.service';
 import { ProductCheckModalComponent } from '../../modals/product-check/product-check.modal';
 import { ScannedProduct } from '../../models/product.model';
 
+// ScanPage: Camera barcode scan and manual EAN lookup.
 @Component({
   selector: 'app-scan',
   standalone: true,

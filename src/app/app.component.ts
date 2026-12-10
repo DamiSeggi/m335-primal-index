@@ -3,6 +3,7 @@ import { IonApp, IonRouterOutlet } from '@ionic/angular';
 import { NetworkService } from './services/network.service';
 import { StorageService } from './services/storage.service';
 
+// AppComponent: Root component, initializes network status and dark mode.
 @Component({
   selector: 'app-root',
   standalone: true,

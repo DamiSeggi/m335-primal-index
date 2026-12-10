@@ -1,3 +1,4 @@
+// Models: Shared types for Open Food Facts products and scanned products.
 export type RatingLevel = 'good' | 'medium' | 'poor';
 
 export interface NutritionData {

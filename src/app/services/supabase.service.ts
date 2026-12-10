@@ -3,6 +3,7 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
 import { ScannedProduct } from '../models/product.model';
 
+// SupabaseService: Persists scanned products in Supabase.
 @Injectable({
   providedIn: 'root',
 })

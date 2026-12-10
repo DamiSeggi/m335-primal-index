@@ -1,3 +1,4 @@
+// Environment: Supabase URL and publishable key for this build.
 export const environment = {
   production: true,
   supabaseUrl: 'https://rjtswbfczxfymsgwvgti.supabase.co',

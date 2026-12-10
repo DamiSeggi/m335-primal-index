@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { Network } from '@capacitor/network';
 
+// NetworkService: Tracks the online/offline state of the device.
 @Injectable({
   providedIn: 'root',
 })

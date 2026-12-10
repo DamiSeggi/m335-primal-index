@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Preferences } from '@capacitor/preferences';
 import { ScannedProduct } from '../models/product.model';
 
+// StorageService: Local cache for history and dark mode setting.
 @Injectable({
   providedIn: 'root',
 })

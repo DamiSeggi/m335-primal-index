@@ -10,6 +10,7 @@ import {
   IonIcon,
   IonSearchbar,
   IonBadge,
+  IonSpinner,
   AlertController,
   ModalController,
   ToastController,
@@ -36,6 +37,7 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
     IonIcon,
     IonSearchbar,
     IonBadge,
+    IonSpinner,
     DatePipe,
   ],
   template: `
@@ -59,10 +61,16 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
         class="history-searchbar"
       ></ion-searchbar>
 
-      @if (filteredItems().length === 0) {
+      @if (isLoading()) {
         <div class="empty-state">
-          <p class="empty-title">Noch keine Scans</p>
-          <p class="empty-sub">Scanne ein Produkt, um dein Ernährungs-Tagebuch zu füllen.</p>
+          <ion-spinner name="crescent" color="primary"></ion-spinner>
+        </div>
+      } @else if (filteredItems().length === 0) {
+        <div class="empty-state">
+          <p class="empty-title">{{ searchQuery().trim() ? 'Keine Treffer' : 'Noch keine Scans' }}</p>
+          <p class="empty-sub">
+            {{ searchQuery().trim() ? 'Für diese Suche wurde kein Produkt gefunden.' : 'Scanne ein Produkt, um dein Ernährungs-Tagebuch zu füllen.' }}
+          </p>
         </div>
       } @else {
         <div class="history-cards">
@@ -107,6 +115,8 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
         overscroll-behavior-y: none;
       }
       ion-content::part(scroll) {
+        display: flex;
+        flex-direction: column;
         overscroll-behavior-y: none;
       }
       .history-searchbar {
@@ -207,11 +217,11 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
       }
       .empty-state {
         display: flex;
+        flex: 1;
         flex-direction: column;
         justify-content: center;
         align-items: center;
         text-align: center;
-        height: 60%;
         color: var(--ion-color-medium);
       }
       .empty-state p {
@@ -223,6 +233,7 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
 })
 export class HistoryPage implements ViewWillEnter {
   private readonly items = signal<ScannedProduct[]>([]);
+  readonly isLoading = signal(true);
   readonly searchQuery = signal('');
   readonly sortBy = signal<'date' | 'score'>('date');
 
@@ -261,19 +272,24 @@ export class HistoryPage implements ViewWillEnter {
   }
 
   async loadHistory(): Promise<void> {
-    if (this.networkService.isOnline() && this.supabaseService.isConfigured) {
-      try {
-        const remote = await this.supabaseService.getHistory();
-        this.items.set(remote);
-        await this.storageService.setCachedHistory(remote);
-        return;
-      } catch {
-        // Fallback auf Cache bei Netzwerkfehler
+    this.isLoading.set(true);
+    try {
+      if (this.networkService.isOnline() && this.supabaseService.isConfigured) {
+        try {
+          const remote = await this.supabaseService.getHistory();
+          this.items.set(remote);
+          await this.storageService.setCachedHistory(remote);
+          return;
+        } catch {
+          // Fallback auf Cache bei Netzwerkfehler
+        }
       }
-    }
 
-    const cached = await this.storageService.getCachedHistory();
-    this.items.set(cached);
+      const cached = await this.storageService.getCachedHistory();
+      this.items.set(cached);
+    } finally {
+      this.isLoading.set(false);
+    }
   }
 
   onSearch(event: CustomEvent): void {

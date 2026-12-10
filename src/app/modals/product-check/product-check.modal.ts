@@ -422,12 +422,6 @@ export class ProductCheckModalComponent implements OnInit {
 
       this.isEditingNote = false;
 
-      const toast = await this.toastCtrl.create({
-        message: this.product.id ? 'Notiz aktualisiert.' : 'Produkt gespeichert.',
-        duration: 2000,
-        position: 'bottom',
-      });
-      await toast.present();
       if (shouldDismiss) {
         await this.dismiss(true);
       }

@@ -39,17 +39,17 @@ import { NetworkService } from '../../services/network.service';
     </ion-header>
 
     <ion-content class="ion-padding">
-      <p class="section-label">System &amp; Darstellung</p>
+      <p class="section-label">System &amp; Appearance</p>
       <ion-list lines="full" class="ion-no-padding pi-card-list section-block">
-        <!-- 1. Verbindungsstatus -->
+        <!-- 1. Connection status -->
         <ion-item>
           <ion-label>
-            <h2>Verbindungsstatus</h2>
+            <h2>Connection status</h2>
             <p>
               {{
                 networkService.isOnline()
-                  ? 'Verbunden – Live-Abfrage & Supabase aktiv'
-                  : 'Keine Internetverbindung – Offline-Cache aktiv'
+                  ? 'Connected – Live lookup & Supabase active'
+                  : 'No internet connection – Offline cache active'
               }}
             </p>
           </ion-label>
@@ -72,25 +72,25 @@ import { NetworkService } from '../../services/network.service';
         </ion-item>
       </ion-list>
 
-      <p class="section-label">Speicher &amp; Daten</p>
+      <p class="section-label">Storage &amp; Data</p>
       <ion-list lines="full" class="ion-no-padding pi-card-list section-block">
         <!-- 3. Cache -->
         <ion-item>
-          <ion-label>Einträge im Cache: {{ cacheCount() }}</ion-label>
+          <ion-label>Entries in cache: {{ cacheCount() }}</ion-label>
           <ion-button slot="end" fill="outline" color="danger" size="small" (click)="clearCache()">
-            Cache löschen
+            Clear cache
           </ion-button>
         </ion-item>
 
-        <!-- 4. Datenquelle -->
+        <!-- 4. Data source -->
         <ion-item>
           <ion-label class="ion-text-wrap">
-            <h2>Datenquelle: Open Food Facts</h2>
+            <h2>Data source: Open Food Facts</h2>
             <p class="source-desc">
-              Alle Produkt-, Nährwert- und Zusatzstoffdaten stammen aus der
-              freien, offenen Lebensmittel-Datenbank <strong>Open Food Facts</strong>
-              (world.openfoodfacts.org), die von einer weltweiten Community
-              gepflegt wird. Der Primal-Index wird daraus lokal berechnet.
+              All product, nutrition and additive data comes from the free,
+              open food database <strong>Open Food Facts</strong>
+              (world.openfoodfacts.org), maintained by a worldwide community.
+              The Primal Index is calculated locally from this data.
             </p>
           </ion-label>
         </ion-item>
@@ -153,7 +153,7 @@ export class SettingsPage implements ViewWillEnter {
     await this.storageService.clearHistoryCache();
     this.cacheCount.set(0);
     const toast = await this.toastCtrl.create({
-      message: 'Cache gelöscht.',
+      message: 'Cache cleared.',
       duration: 2000,
       position: 'bottom',
     });

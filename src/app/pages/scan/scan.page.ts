@@ -46,9 +46,9 @@ import { ScannedProduct } from '../../models/product.model';
     <ion-content class="ion-padding">
       <div class="scan-wrapper">
         <div class="health-hero">
-          <span class="health-pill">Ernährungs-Tracker</span>
-          <h1 class="hero-title">Lebensmittel scannen</h1>
-          <p class="hero-subtitle">Prüfe Verarbeitungsgrad, Zusatzstoffe &amp; Nährwerte auf einen Blick.</p>
+          <span class="health-pill">Nutrition Tracker</span>
+          <h1 class="hero-title">Scan food</h1>
+          <p class="hero-subtitle">Check processing level, additives &amp; nutrients at a glance.</p>
         </div>
 
         <button
@@ -63,16 +63,16 @@ import { ScannedProduct } from '../../models/product.model';
             <div class="scan-icon-ring">
               <ion-icon name="barcode-outline" class="scan-icon"></ion-icon>
             </div>
-            <span class="scan-text">Barcode scannen</span>
-            <span class="scan-subtext">Kamera öffnen</span>
+            <span class="scan-text">Scan barcode</span>
+            <span class="scan-subtext">Open camera</span>
           }
         </button>
 
         <div class="manual-card">
-          <p class="manual-label">Oder EAN-Code manuell eingeben</p>
+          <p class="manual-label">Or enter EAN code manually</p>
           <ion-input
             [(ngModel)]="manualBarcode"
-            placeholder="z. B. 7613034626844"
+            placeholder="e.g. 7613034626844"
             inputmode="numeric"
             fill="outline"
             class="ean-input"
@@ -81,7 +81,7 @@ import { ScannedProduct } from '../../models/product.model';
             <ion-button
               slot="end"
               fill="clear"
-              aria-label="EAN suchen"
+              aria-label="Search EAN"
               (click)="lookupBarcode(manualBarcode)"
               [disabled]="isLoading || !manualBarcode.trim()"
             >
@@ -93,15 +93,15 @@ import { ScannedProduct } from '../../models/product.model';
         <div class="legend-strip">
           <div class="legend-item">
             <span class="dot dot-good"></span>
-            <span>75–100 Gut</span>
+            <span>75–100 Good</span>
           </div>
           <div class="legend-item">
             <span class="dot dot-medium"></span>
-            <span>45–74 Mittel</span>
+            <span>45–74 Medium</span>
           </div>
           <div class="legend-item">
             <span class="dot dot-poor"></span>
-            <span>0–44 Meiden</span>
+            <span>0–44 Avoid</span>
           </div>
         </div>
       </div>
@@ -260,14 +260,14 @@ export class ScanPage {
 
   async startCameraScan(): Promise<void> {
     if (!Capacitor.isNativePlatform()) {
-      await this.showToast('Kamera-Scan nur auf Android/iOS verfügbar. Bitte EAN unten eingeben.');
+      await this.showToast('Camera scan is only available on Android/iOS. Please enter the EAN below.');
       return;
     }
 
     try {
       const { camera } = await BarcodeScanner.requestPermissions();
       if (camera !== 'granted' && camera !== 'limited') {
-        await this.showToast('Kamera-Berechtigung wurde verweigert.');
+        await this.showToast('Camera permission was denied.');
         return;
       }
 
@@ -277,7 +277,7 @@ export class ScanPage {
         await this.lookupBarcode(rawValue);
       }
     } catch {
-      await this.showToast('Kamera-Scan fehlgeschlagen. Bitte EAN manuell eingeben.');
+      await this.showToast('Camera scan failed. Please enter the EAN manually.');
     }
   }
 
@@ -286,7 +286,7 @@ export class ScanPage {
     if (!clean) return;
 
     if (!this.networkService.isOnline()) {
-      await this.showToast('Offline: Produktabfrage benötigt eine Internetverbindung.');
+      await this.showToast('Offline: Product lookup requires an internet connection.');
       return;
     }
 
@@ -294,7 +294,7 @@ export class ScanPage {
     try {
       const offProduct = await this.offService.getProductByBarcode(clean);
       if (!offProduct) {
-        await this.showToast('Produkt nicht gefunden.');
+        await this.showToast('Product not found.');
         return;
       }
 
@@ -310,7 +310,7 @@ export class ScanPage {
 
       const scanned: ScannedProduct = {
         barcode: offProduct.code,
-        product_name: offProduct.product_name || `Produkt (${offProduct.code})`,
+        product_name: offProduct.product_name || `Product (${offProduct.code})`,
         brand: offProduct.brands || null,
         score,
         rating_level: ratingLevel,
@@ -329,7 +329,7 @@ export class ScanPage {
       });
       await modal.present();
     } catch {
-      await this.showToast('Fehler beim Abrufen der Produktdaten.');
+      await this.showToast('Error fetching product data.');
     } finally {
       this.isLoading = false;
     }

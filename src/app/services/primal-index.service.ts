@@ -23,29 +23,29 @@ export class PrimalIndexService {
 
     let score = 100;
 
-    // Zucker (sugars_100g): sehr strenger stufenloser Abzug bis -45
+    // Sugar (sugars_100g): continuous deduction up to -45
     const sugars = Math.max(0, nutrition.sugars_100g ?? 0);
     score -= Math.min(45, sugars * 2.5);
 
-    // Gesättigte Fettsäuren (saturated-fat_100g): stufenloser Abzug bis -30
+    // Saturated fat (saturated-fat_100g): continuous deduction up to -30
     const satFat = Math.max(0, nutrition['saturated-fat_100g'] ?? 0);
     score -= Math.min(30, satFat * 5);
 
-    // Salz (salt_100g): stufenloser Abzug bis -25
+    // Salt (salt_100g): continuous deduction up to -25
     const salt = Math.max(0, nutrition.salt_100g ?? 0);
     score -= Math.min(25, salt * 15);
 
-    // Energiedichte (energy-kcal_100g): Abzug ab 100 kcal/100g bis -20
+    // Energy density (energy-kcal_100g): deduction from 100 kcal/100g up to -20
     const kcal = Math.max(0, nutrition['energy-kcal_100g'] ?? 0);
     if (kcal > 100) {
       score -= Math.min(20, (kcal - 100) / 18);
     }
 
-    // Zusatzstoffe (additives_n): -12 pro Zusatzstoff, max -40
+    // Additives (additives_n): -12 per additive, max -40
     const additivesPenalty = Math.min(Math.max(additivesCount, 0) * 12, 40);
     score -= additivesPenalty;
 
-    // NOVA-Verarbeitungsgrad (falls von OpenFoodFacts vorhanden)
+    // NOVA processing level (if provided by Open Food Facts)
     if (options?.novaGroup === 2) {
       score -= 10;
     } else if (options?.novaGroup === 3) {
@@ -54,7 +54,7 @@ export class PrimalIndexService {
       score -= 35;
     }
 
-    // Nutri-Score-Abzug bei schlechteren Klassen
+    // Nutri-Score deduction for poorer grades
     const grade = options?.nutriscoreGrade?.toLowerCase();
     if (grade === 'c') {
       score -= 8;

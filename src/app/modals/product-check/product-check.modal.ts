@@ -59,7 +59,7 @@ import { NetworkService } from '../../services/network.service';
     </ion-header>
 
     <ion-content class="ion-padding">
-      <!-- Tacho-/Gauge-Grafik -->
+      <!-- Gauge -->
       <div class="gauge-container">
         <svg viewBox="0 0 200 115" class="gauge-svg" aria-label="Primal-Index Gauge">
           <path
@@ -89,30 +89,30 @@ import { NetworkService } from '../../services/network.service';
         </div>
       }
 
-      <!-- Nährwerte -->
+      <!-- Nutrition -->
       <div class="section-card">
-        <p class="section-title">Nährwerte pro 100 g / ml</p>
+        <p class="section-title">Nutrition per 100 g / ml</p>
         <ion-list lines="full" class="ion-no-padding">
           <ion-item>
-            <ion-label>Kalorien</ion-label>
+            <ion-label>Calories</ion-label>
             <ion-label slot="end" class="ion-text-right value-text">
               {{ formatValue(product.nutrition_json?.['energy-kcal_100g'], 'kcal') }}
             </ion-label>
           </ion-item>
           <ion-item>
-            <ion-label>Zucker</ion-label>
+            <ion-label>Sugar</ion-label>
             <ion-label slot="end" class="ion-text-right value-text">
               {{ formatValue(product.nutrition_json?.sugars_100g, 'g') }}
             </ion-label>
           </ion-item>
           <ion-item>
-            <ion-label>Gesättigte Fette</ion-label>
+            <ion-label>Saturated fat</ion-label>
             <ion-label slot="end" class="ion-text-right value-text">
               {{ formatValue(product.nutrition_json?.['saturated-fat_100g'], 'g') }}
             </ion-label>
           </ion-item>
           <ion-item lines="none">
-            <ion-label>Salz</ion-label>
+            <ion-label>Salt</ion-label>
             <ion-label slot="end" class="ion-text-right value-text">
               {{ formatValue(product.nutrition_json?.salt_100g, 'g') }}
             </ion-label>
@@ -120,9 +120,9 @@ import { NetworkService } from '../../services/network.service';
         </ion-list>
       </div>
 
-      <!-- Zusatzstoffe -->
+      <!-- Additives -->
       <div class="section-card">
-        <p class="section-title">Zusatzstoffe ({{ product.additives_count }})</p>
+        <p class="section-title">Additives ({{ product.additives_count }})</p>
         @if (additivesTags.length > 0) {
           <div class="additives-chips">
             @for (tag of additivesTags; track tag) {
@@ -130,17 +130,17 @@ import { NetworkService } from '../../services/network.service';
             }
           </div>
         } @else if (product.additives_count > 0) {
-          <p class="muted">Zusatzstoffe erkannt – Namen für diesen Eintrag nicht gespeichert</p>
+          <p class="muted">Additives detected – names not saved for this entry</p>
         } @else {
-          <p class="muted">Keine Zusatzstoffe erkannt</p>
+          <p class="muted">No additives detected</p>
         }
       </div>
 
-      <!-- Eigene Notiz + Speichern -->
+      <!-- Note + save -->
       <div class="note-row">
         <ion-input
           [(ngModel)]="userNote"
-          placeholder="Eigene Notiz hinzufügen..."
+          placeholder="Add your own note..."
           fill="outline"
           class="note-input"
           (ionFocus)="isEditingNote = true"
@@ -154,7 +154,7 @@ import { NetworkService } from '../../services/network.service';
               (click)="save(false)"
               [disabled]="isSaving"
               color="primary"
-              aria-label="Speichern"
+              aria-label="Save"
             >
               <ion-icon name="checkmark-outline" slot="icon-only"></ion-icon>
             </ion-button>
@@ -164,7 +164,7 @@ import { NetworkService } from '../../services/network.service';
               fill="clear"
               (click)="isEditingNote = true"
               color="medium"
-              aria-label="Notiz bearbeiten"
+              aria-label="Edit note"
             >
               <ion-icon name="pencil" slot="icon-only"></ion-icon>
             </ion-button>
@@ -336,7 +336,7 @@ export class ProductCheckModalComponent implements OnInit {
   }
 
   formatValue(val: number | undefined, unit: string): string {
-    return val !== undefined && val !== null ? `${val} ${unit}` : 'k. A.';
+    return val !== undefined && val !== null ? `${val} ${unit}` : 'n/a';
   }
 
   formatAdditive(tag: string): string {
@@ -367,7 +367,7 @@ export class ProductCheckModalComponent implements OnInit {
       const cached = await this.storageService.getCachedHistory();
 
       if (!this.networkService.isOnline()) {
-        // Offline: keine Supabase-Abfrage, sondern nur den lokalen Cache nutzen.
+        // Offline: do not query Supabase, use the local cache only.
         if (this.product.id) {
           this.product.user_note = cleanNote || null;
           const updatedCache = cached.some((entry) => entry.id === this.product.id)
@@ -389,7 +389,7 @@ export class ProductCheckModalComponent implements OnInit {
 
         this.isEditingNote = false;
         const toast = await this.toastCtrl.create({
-          message: 'Offline: Nur lokal im Cache gespeichert.',
+          message: 'Offline: Saved to local cache only.',
           duration: 2500,
           position: 'bottom',
         });
@@ -426,9 +426,9 @@ export class ProductCheckModalComponent implements OnInit {
         await this.dismiss(true);
       }
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : 'Unbekannter Fehler';
+      const msg = error instanceof Error ? error.message : 'Unknown error';
       const toast = await this.toastCtrl.create({
-        message: `Fehler beim Speichern: ${msg}`,
+        message: `Error saving: ${msg}`,
         duration: 4000,
         color: 'danger',
       });

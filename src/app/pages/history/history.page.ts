@@ -47,7 +47,7 @@ type SortMode = 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc';
       <ion-toolbar>
         <ion-title>History</ion-title>
         <ion-buttons slot="end">
-          <ion-button (click)="openSortOptions()" [title]="'Sortierung: ' + sortLabel()" [attr.aria-label]="'Sortierung: ' + sortLabel()">
+          <ion-button (click)="openSortOptions()" [title]="'Sorting: ' + sortLabel()" [attr.aria-label]="'Sorting: ' + sortLabel()">
             <ion-icon name="filter-outline"></ion-icon>
           </ion-button>
         </ion-buttons>
@@ -56,7 +56,7 @@ type SortMode = 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc';
 
     <ion-content class="ion-padding">
       <ion-searchbar
-        placeholder="Suchen..."
+        placeholder="Search..."
         search-icon="search-outline"
         [debounce]="200"
         (ionInput)="onSearch($event)"
@@ -69,9 +69,9 @@ type SortMode = 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc';
         </div>
       } @else if (filteredItems().length === 0) {
         <div class="empty-state">
-          <p class="empty-title">{{ searchQuery().trim() ? 'Keine Treffer' : 'Noch keine Scans' }}</p>
+          <p class="empty-title">{{ searchQuery().trim() ? 'No results' : 'No scans yet' }}</p>
           <p class="empty-sub">
-            {{ searchQuery().trim() ? 'Für diese Suche wurde kein Produkt gefunden.' : 'Scanne ein Produkt, um dein Ernährungs-Tagebuch zu füllen.' }}
+            {{ searchQuery().trim() ? 'No product was found for this search.' : 'Scan a product to fill your nutrition diary.' }}
           </p>
         </div>
       } @else {
@@ -239,10 +239,10 @@ export class HistoryPage implements ViewWillEnter {
   readonly searchQuery = signal('');
   readonly sortBy = signal<SortMode>('date-desc');
   private readonly sortOptions: { value: SortMode; label: string; toast: string }[] = [
-    { value: 'date-desc', label: 'Datum: Neueste zuerst', toast: 'Sortiert nach: Datum (neueste zuerst)' },
-    { value: 'date-asc', label: 'Datum: Älteste zuerst', toast: 'Sortiert nach: Datum (älteste zuerst)' },
-    { value: 'score-desc', label: 'Primal-Index: Höchste zuerst', toast: 'Sortiert nach: Primal-Index (höchste zuerst)' },
-    { value: 'score-asc', label: 'Primal-Index: Niedrigste zuerst', toast: 'Sortiert nach: Primal-Index (niedrigste zuerst)' },
+    { value: 'date-desc', label: 'Date: Newest first', toast: 'Sorted by: Date (newest first)' },
+    { value: 'date-asc', label: 'Date: Oldest first', toast: 'Sorted by: Date (oldest first)' },
+    { value: 'score-desc', label: 'Primal Index: Highest first', toast: 'Sorted by: Primal Index (highest first)' },
+    { value: 'score-asc', label: 'Primal Index: Lowest first', toast: 'Sorted by: Primal Index (lowest first)' },
   ];
 
   readonly filteredItems = computed(() => {
@@ -297,7 +297,7 @@ export class HistoryPage implements ViewWillEnter {
           await this.storageService.setCachedHistory(remote);
           return;
         } catch {
-          // Fallback auf Cache bei Netzwerkfehler
+          // Fall back to cache on network error
         }
       }
 
@@ -318,7 +318,7 @@ export class HistoryPage implements ViewWillEnter {
 
   async openSortOptions(): Promise<void> {
     const alert = await this.alertCtrl.create({
-      header: 'Sortierung',
+      header: 'Sorting',
       inputs: this.sortOptions.map((option) => ({
         type: 'radio' as const,
         label: option.label,
@@ -326,9 +326,9 @@ export class HistoryPage implements ViewWillEnter {
         checked: option.value === this.sortBy(),
       })),
       buttons: [
-        { text: 'Abbrechen', role: 'cancel' },
+        { text: 'Cancel', role: 'cancel' },
         {
-          text: 'Übernehmen',
+          text: 'Apply',
           handler: (value: SortMode) => {
             const selected = this.sortOptions.find((option) => option.value === value);
             if (selected) {
@@ -386,12 +386,12 @@ export class HistoryPage implements ViewWillEnter {
 
   async confirmDelete(item: ScannedProduct): Promise<void> {
     const alert = await this.alertCtrl.create({
-      header: 'Eintrag löschen',
-      message: `„${item.product_name}“ wirklich entfernen?`,
+      header: 'Delete entry',
+      message: `Really remove "${item.product_name}"?`,
       buttons: [
-        { text: 'Abbrechen', role: 'cancel' },
+        { text: 'Cancel', role: 'cancel' },
         {
-          text: 'Löschen',
+          text: 'Delete',
           role: 'destructive',
           handler: async () => {
             if (item.id && this.networkService.isOnline() && this.supabaseService.isConfigured) {
@@ -400,7 +400,7 @@ export class HistoryPage implements ViewWillEnter {
             const updated = this.items().filter((entry) => entry !== item);
             this.items.set(updated);
             await this.storageService.setCachedHistory(updated);
-            await this.showToast('Eintrag gelöscht.');
+            await this.showToast('Entry deleted.');
           },
         },
       ],

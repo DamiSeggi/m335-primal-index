@@ -20,7 +20,7 @@ export class OpenFoodFactsService {
 
     const response = await fetch(`${this.baseUrl}/${encodeURIComponent(cleanBarcode)}.json`);
     if (!response.ok) {
-      throw new Error(`Open Food Facts API Fehler (${response.status})`);
+      throw new Error(`Open Food Facts API error (${response.status})`);
     }
 
     const data = (await response.json()) as OpenFoodFactsResponse;

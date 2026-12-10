@@ -11,6 +11,7 @@ import {
   IonSearchbar,
   IonBadge,
   IonSpinner,
+  IonModal,
   AlertController,
   ModalController,
   ToastController,
@@ -41,6 +42,7 @@ type SortMode = 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc';
     IonSearchbar,
     IonBadge,
     IonSpinner,
+    IonModal,
     DatePipe,
   ],
   template: `
@@ -48,7 +50,7 @@ type SortMode = 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc';
       <ion-toolbar>
         <ion-title>History</ion-title>
         <ion-buttons slot="end">
-          <ion-button (click)="openSortOptions()" [title]="'Sorting: ' + sortLabel()" [attr.aria-label]="'Sorting: ' + sortLabel()">
+          <ion-button (click)="sortModalOpen.set(true)" [title]="'Sorting: ' + sortLabel()" [attr.aria-label]="'Sorting: ' + sortLabel()">
             <ion-icon name="filter-outline"></ion-icon>
           </ion-button>
         </ion-buttons>
@@ -111,6 +113,34 @@ type SortMode = 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc';
         </div>
       }
     </ion-content>
+
+    <ion-modal class="sort-modal" [isOpen]="sortModalOpen()" [initialBreakpoint]="0.55" [breakpoints]="[0, 0.55]" (didDismiss)="sortModalOpen.set(false)">
+      <ng-template>
+        <ion-header>
+          <ion-toolbar>
+            <ion-title>Sorting</ion-title>
+            <ion-buttons slot="end">
+              <ion-button (click)="sortModalOpen.set(false)">Cancel</ion-button>
+            </ion-buttons>
+          </ion-toolbar>
+        </ion-header>
+        <ion-content class="ion-padding">
+          <div class="sort-options">
+            @for (option of sortOptions; track option.value) {
+              <button
+                type="button"
+                class="sort-option"
+                [class.selected]="option.value === sortBy()"
+                (click)="applySort(option.value)"
+              >
+                <span class="sort-radio"></span>
+                <span><strong>{{ option.prefix }}:</strong> {{ option.suffix }}</span>
+              </button>
+            }
+          </div>
+        </ion-content>
+      </ng-template>
+    </ion-modal>
   `,
   styles: [
     `
@@ -231,6 +261,56 @@ type SortMode = 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc';
         margin-left: 0;
         margin-right: 0;
       }
+      .sort-modal::part(content) {
+        --border-radius: 24px;
+        --background: #141414;
+        color: #f2f2f2;
+      }
+      .sort-modal ion-content {
+        --background: #141414;
+      }
+      .sort-options {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .sort-option {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+        padding: 14px 10px;
+        border: none;
+        border-radius: 12px;
+        background: transparent;
+        color: #f2f2f2;
+        font-size: 1rem;
+        text-align: left;
+        cursor: pointer;
+      }
+      .sort-option strong {
+        font-weight: 700;
+      }
+      .sort-radio {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        border: 2px solid rgba(255, 255, 255, 0.55);
+        border-radius: 50%;
+      }
+      .sort-option.selected .sort-radio {
+        border-color: #2dd36f;
+      }
+      .sort-option.selected .sort-radio::after {
+        content: '';
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #2dd36f;
+      }
     `,
   ],
 })
@@ -239,11 +319,12 @@ export class HistoryPage implements ViewWillEnter {
   readonly isLoading = signal(true);
   readonly searchQuery = signal('');
   readonly sortBy = signal<SortMode>('date-desc');
-  private readonly sortOptions: { value: SortMode; label: string; toast: string }[] = [
-    { value: 'date-desc', label: 'Date: Newest first', toast: 'Sorted by: Date (newest first)' },
-    { value: 'date-asc', label: 'Date: Oldest first', toast: 'Sorted by: Date (oldest first)' },
-    { value: 'score-desc', label: 'Primal Index: Highest first', toast: 'Sorted by: Primal Index (highest first)' },
-    { value: 'score-asc', label: 'Primal Index: Lowest first', toast: 'Sorted by: Primal Index (lowest first)' },
+  readonly sortModalOpen = signal(false);
+  readonly sortOptions: { value: SortMode; prefix: string; suffix: string; label: string; toast: string }[] = [
+    { value: 'date-desc', prefix: 'Date', suffix: 'Newest first', label: 'Date: Newest first', toast: 'Sorted by: Date (newest first)' },
+    { value: 'date-asc', prefix: 'Date', suffix: 'Oldest first', label: 'Date: Oldest first', toast: 'Sorted by: Date (oldest first)' },
+    { value: 'score-desc', prefix: 'Primal Index', suffix: 'Highest first', label: 'Primal Index: Highest first', toast: 'Sorted by: Primal Index (highest first)' },
+    { value: 'score-asc', prefix: 'Primal Index', suffix: 'Lowest first', label: 'Primal Index: Lowest first', toast: 'Sorted by: Primal Index (lowest first)' },
   ];
 
   readonly filteredItems = computed(() => {
@@ -317,30 +398,12 @@ export class HistoryPage implements ViewWillEnter {
     return this.sortOptions.find((option) => option.value === this.sortBy())?.label ?? this.sortOptions[0].label;
   }
 
-  async openSortOptions(): Promise<void> {
-    const alert = await this.alertCtrl.create({
-      header: 'Sorting',
-      inputs: this.sortOptions.map((option) => ({
-        type: 'radio' as const,
-        label: option.label,
-        value: option.value,
-        checked: option.value === this.sortBy(),
-      })),
-      buttons: [
-        { text: 'Cancel', role: 'cancel' },
-        {
-          text: 'Apply',
-          handler: (value: SortMode) => {
-            const selected = this.sortOptions.find((option) => option.value === value);
-            if (selected) {
-              this.sortBy.set(selected.value);
-              void this.showToast(selected.toast);
-            }
-          },
-        },
-      ],
-    });
-    await alert.present();
+  async applySort(value: SortMode): Promise<void> {
+    const selected = this.sortOptions.find((option) => option.value === value);
+    if (!selected) return;
+    this.sortBy.set(selected.value);
+    this.sortModalOpen.set(false);
+    await this.showToast(selected.toast);
   }
 
   async openDetails(item: ScannedProduct): Promise<void> {

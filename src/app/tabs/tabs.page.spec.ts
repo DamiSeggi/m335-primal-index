@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 
-import { TabsPageModule } from './tabs.module';
 import { TabsPage } from './tabs.page';
 
 describe('TabsPage', () => {
@@ -10,7 +9,7 @@ describe('TabsPage', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TabsPageModule, RouterModule.forRoot([])],
+      imports: [TabsPage, RouterModule.forRoot([])],
     }).compileComponents();
   });
 

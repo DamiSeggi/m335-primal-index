@@ -152,9 +152,10 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
       }
       .nutri-pill {
         font-size: 0.72rem;
-        font-weight: 800;
+        font-weight: 700;
         padding: 2px 8px;
         border-radius: 999px;
+        background: var(--ion-color-light, #f4f5f8);
         color: #ffffff !important;
         text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       }
@@ -179,20 +180,6 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
         margin: 0;
         font-size: 1rem;
         font-weight: 600;
-      }
-      .score-row {
-        margin-top: 4px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .nutri-pill {
-        font-size: 0.72rem;
-        font-weight: 700;
-        padding: 2px 8px;
-        border-radius: 999px;
-        background: var(--ion-color-light, #f4f5f8);
-        color: var(--ion-color-primary);
       }
       .score-badge {
         display: inline-flex;
@@ -220,10 +207,16 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
       }
       .empty-state {
         display: flex;
+        flex-direction: column;
         justify-content: center;
         align-items: center;
+        text-align: center;
         height: 60%;
         color: var(--ion-color-medium);
+      }
+      .empty-state p {
+        margin-left: 0;
+        margin-right: 0;
       }
     `,
   ],

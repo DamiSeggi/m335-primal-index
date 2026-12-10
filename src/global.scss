@@ -57,6 +57,15 @@
   overflow: hidden;
 }
 
+ion-badge[color="primary"],
+ion-badge[color="secondary"],
+ion-badge[color="success"],
+ion-badge[color="warning"],
+ion-badge[color="danger"] {
+  --color: #ffffff;
+  color: #ffffff;
+}
+
 ion-header {
   box-shadow: none !important;
   border-bottom: 1px solid var(--ion-border-color, rgba(0, 0, 0, 0.08));

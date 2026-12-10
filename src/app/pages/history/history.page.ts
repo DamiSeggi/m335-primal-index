@@ -24,6 +24,8 @@ import { StorageService } from '../../services/storage.service';
 import { NetworkService } from '../../services/network.service';
 import { ProductCheckModalComponent } from '../../modals/product-check/product-check.modal';
 
+type SortMode = 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc';
+
 @Component({
   selector: 'app-history',
   standalone: true,
@@ -45,7 +47,7 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
       <ion-toolbar>
         <ion-title>History</ion-title>
         <ion-buttons slot="end">
-          <ion-button (click)="toggleSort()" [title]="sortBy() === 'date' ? 'Nach Score sortieren' : 'Nach Datum sortieren'">
+          <ion-button (click)="openSortOptions()" [title]="'Sortierung: ' + sortLabel()" [attr.aria-label]="'Sortierung: ' + sortLabel()">
             <ion-icon name="filter-outline"></ion-icon>
           </ion-button>
         </ion-buttons>
@@ -79,9 +81,6 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
               <div class="card-main">
                 <div class="title-row">
                   <h2 class="product-title">{{ item.product_name }}</h2>
-                  @if (item.created_at) {
-                    <span class="date-text">{{ item.created_at | date:'dd.MM.yy' }}</span>
-                  }
                 </div>
                 <div class="meta-row">
                   <ion-badge [color]="scoreColor(item.rating_level)" class="score-badge">
@@ -99,6 +98,9 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
               </div>
 
               <div class="card-actions">
+                @if (item.created_at) {
+                  <span class="date-text">{{ item.created_at | date:'dd.MM.yy' }}</span>
+                }
                 <ion-button fill="clear" size="small" color="danger" (click)="$event.stopPropagation(); confirmDelete(item)">
                   <ion-icon name="close-outline" slot="icon-only" class="action-icon"></ion-icon>
                 </ion-button>
@@ -152,6 +154,7 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
       .card-actions {
         display: flex;
         align-items: center;
+        gap: 4px;
         flex-shrink: 0;
       }
       .meta-row {
@@ -167,7 +170,6 @@ import { ProductCheckModalComponent } from '../../modals/product-check/product-c
         border-radius: 999px;
         background: var(--ion-color-light, #f4f5f8);
         color: #ffffff !important;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       }
       .empty-title {
         font-size: 1.05rem;
@@ -235,7 +237,13 @@ export class HistoryPage implements ViewWillEnter {
   private readonly items = signal<ScannedProduct[]>([]);
   readonly isLoading = signal(true);
   readonly searchQuery = signal('');
-  readonly sortBy = signal<'date' | 'score'>('date');
+  readonly sortBy = signal<SortMode>('date-desc');
+  private readonly sortOptions: { value: SortMode; label: string; toast: string }[] = [
+    { value: 'date-desc', label: 'Datum: Neueste zuerst', toast: 'Sortiert nach: Datum (neueste zuerst)' },
+    { value: 'date-asc', label: 'Datum: Älteste zuerst', toast: 'Sortiert nach: Datum (älteste zuerst)' },
+    { value: 'score-desc', label: 'Primal-Index: Höchste zuerst', toast: 'Sortiert nach: Primal-Index (höchste zuerst)' },
+    { value: 'score-asc', label: 'Primal-Index: Niedrigste zuerst', toast: 'Sortiert nach: Primal-Index (niedrigste zuerst)' },
+  ];
 
   readonly filteredItems = computed(() => {
     const query = this.searchQuery().toLowerCase().trim();
@@ -248,12 +256,20 @@ export class HistoryPage implements ViewWillEnter {
       );
     });
 
-    if (this.sortBy() === 'score') {
-      return [...list].sort((a, b) => b.score - a.score);
+    switch (this.sortBy()) {
+      case 'score-desc':
+        return [...list].sort((a, b) => b.score - a.score);
+      case 'score-asc':
+        return [...list].sort((a, b) => a.score - b.score);
+      case 'date-asc':
+        return [...list].sort((a, b) =>
+          (a.created_at ?? '').localeCompare(b.created_at ?? '')
+        );
+      default:
+        return [...list].sort((a, b) =>
+          (b.created_at ?? '').localeCompare(a.created_at ?? '')
+        );
     }
-    return [...list].sort((a, b) =>
-      (b.created_at ?? '').localeCompare(a.created_at ?? '')
-    );
   });
 
   private readonly supabaseService = inject(SupabaseService);
@@ -296,12 +312,34 @@ export class HistoryPage implements ViewWillEnter {
     this.searchQuery.set((event.detail.value as string) ?? '');
   }
 
-  async toggleSort(): Promise<void> {
-    const next = this.sortBy() === 'date' ? 'score' : 'date';
-    this.sortBy.set(next);
-    await this.showToast(
-      next === 'score' ? 'Sortiert nach: Primal-Index' : 'Sortiert nach: Datum'
-    );
+  sortLabel(): string {
+    return this.sortOptions.find((option) => option.value === this.sortBy())?.label ?? this.sortOptions[0].label;
+  }
+
+  async openSortOptions(): Promise<void> {
+    const alert = await this.alertCtrl.create({
+      header: 'Sortierung',
+      inputs: this.sortOptions.map((option) => ({
+        type: 'radio' as const,
+        label: option.label,
+        value: option.value,
+        checked: option.value === this.sortBy(),
+      })),
+      buttons: [
+        { text: 'Abbrechen', role: 'cancel' },
+        {
+          text: 'Übernehmen',
+          handler: (value: SortMode) => {
+            const selected = this.sortOptions.find((option) => option.value === value);
+            if (selected) {
+              this.sortBy.set(selected.value);
+              void this.showToast(selected.toast);
+            }
+          },
+        },
+      ],
+    });
+    await alert.present();
   }
 
   async openDetails(item: ScannedProduct): Promise<void> {

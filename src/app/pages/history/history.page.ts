@@ -300,7 +300,7 @@ export class HistoryPage implements ViewWillEnter {
       component: ProductCheckModalComponent,
       componentProps: {
         product: item,
-        additivesTags: [],
+        additivesTags: item.additives_tags ?? [],
       },
     });
     await modal.present();

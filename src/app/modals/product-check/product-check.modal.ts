@@ -20,6 +20,7 @@ import { closeOutline, checkmarkOutline, pencil } from 'ionicons/icons';
 import { ScannedProduct } from '../../models/product.model';
 import { SupabaseService } from '../../services/supabase.service';
 import { StorageService } from '../../services/storage.service';
+import { NetworkService } from '../../services/network.service';
 
 @Component({
   selector: 'app-product-check-modal',
@@ -128,6 +129,8 @@ import { StorageService } from '../../services/storage.service';
               <span class="additive-chip">{{ formatAdditive(tag) }}</span>
             }
           </div>
+        } @else if (product.additives_count > 0) {
+          <p class="muted">Zusatzstoffe erkannt – Namen für diesen Eintrag nicht gespeichert</p>
         } @else {
           <p class="muted">Keine Zusatzstoffe erkannt</p>
         }
@@ -279,6 +282,7 @@ export class ProductCheckModalComponent implements OnInit {
   private readonly modalCtrl = inject(ModalController);
   private readonly supabaseService = inject(SupabaseService);
   private readonly storageService = inject(StorageService);
+  private readonly networkService = inject(NetworkService);
   private readonly toastCtrl = inject(ToastController);
 
   @Input({ required: true }) product!: ScannedProduct;
@@ -361,6 +365,40 @@ export class ProductCheckModalComponent implements OnInit {
 
     try {
       const cached = await this.storageService.getCachedHistory();
+
+      if (!this.networkService.isOnline()) {
+        // Offline: keine Supabase-Abfrage, sondern nur den lokalen Cache nutzen.
+        if (this.product.id) {
+          this.product.user_note = cleanNote || null;
+          const updatedCache = cached.some((entry) => entry.id === this.product.id)
+            ? cached.map((entry) =>
+                entry.id === this.product.id
+                  ? { ...entry, user_note: cleanNote || null }
+                  : entry
+              )
+            : [this.product, ...cached];
+          await this.storageService.setCachedHistory(updatedCache);
+        } else {
+          this.product = {
+            ...this.product,
+            user_note: cleanNote || null,
+            created_at: new Date().toISOString(),
+          };
+          await this.storageService.setCachedHistory([this.product, ...cached]);
+        }
+
+        this.isEditingNote = false;
+        const toast = await this.toastCtrl.create({
+          message: 'Offline: Nur lokal im Cache gespeichert.',
+          duration: 2500,
+          position: 'bottom',
+        });
+        await toast.present();
+        if (shouldDismiss) {
+          await this.dismiss(true);
+        }
+        return;
+      }
 
       if (this.product.id) {
         await this.supabaseService.updateNote(this.product.id, cleanNote);

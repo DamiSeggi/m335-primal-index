@@ -57,6 +57,7 @@ export class SupabaseService {
         rating_level: product.rating_level,
         nutriscore_grade: product.nutriscore_grade ?? null,
         additives_count: product.additives_count ?? 0,
+        additives_tags: product.additives_tags ?? [],
         nutrition_json: product.nutrition_json ?? null,
         user_note: product.user_note ?? null,
       })

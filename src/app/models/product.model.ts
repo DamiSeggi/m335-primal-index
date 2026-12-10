@@ -32,6 +32,7 @@ export interface ScannedProduct {
   rating_level: RatingLevel;
   nutriscore_grade?: string | null;
   additives_count: number;
+  additives_tags?: string[] | null;
   nutrition_json?: NutritionData | null;
   user_note?: string | null;
   created_at?: string;

@@ -316,6 +316,7 @@ export class ScanPage {
         rating_level: ratingLevel,
         nutriscore_grade: offProduct.nutriscore_grade || null,
         additives_count: additivesCount,
+        additives_tags: offProduct.additives_tags ?? [],
         nutrition_json: offProduct.nutriments || null,
       };
 

@@ -15,7 +15,8 @@ import {
 import { Capacitor } from '@capacitor/core';
 import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 import { addIcons } from 'ionicons';
-import { barcodeOutline, searchOutline } from 'ionicons/icons';
+import { barcodeOutline, searchOutline, alertCircleOutline } from 'ionicons/icons';
+import { validateEan } from '../../utils/ean-validator';
 import { NetworkService } from '../../services/network.service';
 import { OpenFoodFactsService } from '../../services/open-food-facts.service';
 import { PrimalIndexService } from '../../services/primal-index.service';
@@ -77,6 +78,8 @@ import { ScannedProduct } from '../../models/product.model';
             inputmode="numeric"
             fill="outline"
             class="ean-input"
+            [class.has-error]="!!eanError"
+            (ionInput)="clearEanError()"
             (keyup.enter)="lookupBarcode(manualBarcode)"
           >
             <ion-button
@@ -89,6 +92,12 @@ import { ScannedProduct } from '../../models/product.model';
               <ion-icon name="search-outline" slot="icon-only"></ion-icon>
             </ion-button>
           </ion-input>
+          @if (eanError) {
+            <p class="ean-error" role="alert">
+              <ion-icon name="alert-circle-outline"></ion-icon>
+              <span>{{ eanError }}</span>
+            </p>
+          }
         </div>
 
         <div class="legend-strip">
@@ -211,6 +220,25 @@ import { ScannedProduct } from '../../models/product.model';
         --padding-start: 14px;
         border-radius: 14px;
       }
+      .ean-input.has-error {
+        --border-color: var(--ion-color-danger);
+        outline: 1px solid var(--ion-color-danger);
+        outline-offset: -1px;
+      }
+      .ean-error {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        margin: 8px 2px 0;
+        font-size: 0.82rem;
+        line-height: 1.35;
+        color: var(--pi-danger-soft-text, var(--ion-color-danger));
+      }
+      .ean-error ion-icon {
+        flex-shrink: 0;
+        font-size: 1rem;
+        margin-top: 1px;
+      }
       .legend-strip {
         width: 100%;
         max-width: 340px;
@@ -254,9 +282,14 @@ export class ScanPage {
 
   manualBarcode = '';
   isLoading = false;
+  eanError = '';
 
   constructor() {
-    addIcons({ barcodeOutline, searchOutline });
+    addIcons({ barcodeOutline, searchOutline, alertCircleOutline });
+  }
+
+  clearEanError(): void {
+    this.eanError = '';
   }
 
   async startCameraScan(): Promise<void> {
@@ -283,8 +316,14 @@ export class ScanPage {
   }
 
   async lookupBarcode(barcode: string): Promise<void> {
-    const clean = barcode.trim();
-    if (!clean) return;
+    const validation = validateEan(barcode);
+    if (!validation.valid) {
+      this.eanError = validation.message;
+      await this.showToast(validation.message);
+      return;
+    }
+    this.eanError = '';
+    const clean = validation.normalized;
 
     if (!this.networkService.isOnline()) {
       await this.showToast('Offline: Product lookup requires an internet connection.');

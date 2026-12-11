@@ -47,23 +47,13 @@ export class PrimalIndexService {
     score -= additivesPenalty;
 
     // NOVA: Processing level (if provided by Open Food Facts).
-    if (options?.novaGroup === 2) {
-      score -= 10;
-    } else if (options?.novaGroup === 3) {
-      score -= 20;
-    } else if (options?.novaGroup === 4) {
-      score -= 35;
-    }
+    const novaDeductions: Record<number, number> = { 2: 10, 3: 20, 4: 35 };
+    score -= novaDeductions[options?.novaGroup ?? 0] ?? 0;
 
     // Nutri-Score: Deduction for poorer grades.
-    const grade = options?.nutriscoreGrade?.toLowerCase();
-    if (grade === 'c') {
-      score -= 8;
-    } else if (grade === 'd') {
-      score -= 18;
-    } else if (grade === 'e') {
-      score -= 28;
-    }
+    const gradeDeductions: Record<string, number> = { c: 8, d: 18, e: 28 };
+    const grade = options?.nutriscoreGrade?.toLowerCase() ?? '';
+    score -= gradeDeductions[grade] ?? 0;
 
     const clampedScore = Math.max(0, Math.min(100, Math.round(score)));
     const ratingLevel: RatingLevel =

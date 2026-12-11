@@ -24,6 +24,7 @@ import { SupabaseService } from '../../services/supabase.service';
 import { StorageService } from '../../services/storage.service';
 import { NetworkService } from '../../services/network.service';
 import { ProductCheckModalComponent } from '../../modals/product-check/product-check.modal';
+import { isValidNutriscoreGrade, nutriscoreColor as getNutriscoreColor } from '../../utils/nutriscore';
 
 type SortMode = 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc';
 
@@ -422,24 +423,11 @@ export class HistoryPage implements ViewWillEnter {
   }
 
   isValidNutriscore(grade?: string | null): boolean {
-    return ['a', 'b', 'c', 'd', 'e'].includes(grade?.toLowerCase() ?? '');
+    return isValidNutriscoreGrade(grade);
   }
 
   nutriscoreColor(grade?: string | null): string {
-    switch (grade?.toLowerCase()) {
-      case 'a':
-        return '#038141';
-      case 'b':
-        return '#85bb2f';
-      case 'c':
-        return '#d9a400';
-      case 'd':
-        return '#ee8100';
-      case 'e':
-        return '#e63e11';
-      default:
-        return '#6b7280';
-    }
+    return getNutriscoreColor(grade);
   }
 
   scoreColor(level: ScannedProduct['rating_level']): string {

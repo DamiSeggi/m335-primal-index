@@ -21,6 +21,7 @@ import { ScannedProduct } from '../../models/product.model';
 import { SupabaseService } from '../../services/supabase.service';
 import { StorageService } from '../../services/storage.service';
 import { NetworkService } from '../../services/network.service';
+import { isValidNutriscoreGrade, nutriscoreColor as getNutriscoreColor } from '../../utils/nutriscore';
 
 // ProductCheckModal: Product details, Primal Index gauge and note editing.
 @Component({
@@ -60,7 +61,6 @@ import { NetworkService } from '../../services/network.service';
     </ion-header>
 
     <ion-content class="ion-padding">
-      <!-- Gauge: Primal Index score display -->
       <div class="gauge-container">
         <svg viewBox="0 0 200 115" class="gauge-svg" aria-label="Primal-Index Gauge">
           <path
@@ -90,7 +90,6 @@ import { NetworkService } from '../../services/network.service';
         </div>
       }
 
-      <!-- Nutrition: Values per 100 g/ml -->
       <div class="section-card">
         <p class="section-title">Nutrition per 100 g / ml</p>
         <ion-list lines="full" class="ion-no-padding">
@@ -121,7 +120,6 @@ import { NetworkService } from '../../services/network.service';
         </ion-list>
       </div>
 
-      <!-- Additives: Detected additives -->
       <div class="section-card">
         <p class="section-title">Additives ({{ product.additives_count }})</p>
         @if (additivesTags.length > 0) {
@@ -137,7 +135,6 @@ import { NetworkService } from '../../services/network.service';
         }
       </div>
 
-      <!-- Note: Personal note input -->
       <div class="note-row">
         <ion-input
           [(ngModel)]="userNote"
@@ -308,26 +305,11 @@ export class ProductCheckModalComponent implements OnInit {
   }
 
   get hasValidNutriscore(): boolean {
-    return ['a', 'b', 'c', 'd', 'e'].includes(
-      this.product.nutriscore_grade?.toLowerCase() ?? ''
-    );
+    return isValidNutriscoreGrade(this.product.nutriscore_grade);
   }
 
   get nutriscoreColor(): string {
-    switch (this.product.nutriscore_grade?.toLowerCase()) {
-      case 'a':
-        return '#038141';
-      case 'b':
-        return '#85bb2f';
-      case 'c':
-        return '#d9a400';
-      case 'd':
-        return '#ee8100';
-      case 'e':
-        return '#e63e11';
-      default:
-        return '#6b7280';
-    }
+    return getNutriscoreColor(this.product.nutriscore_grade);
   }
 
   get dashArray(): string {

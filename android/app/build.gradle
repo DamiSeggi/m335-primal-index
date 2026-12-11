@@ -7,6 +7,13 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Release signing is optional: only applied when the keystore properties are
+// present in the user-level ~/.gradle/gradle.properties (never in this repo).
+// Without them, assembleRelease produces an unsigned APK and assembleDebug
+// stays buildable (e.g. on a fresh clone / another machine).
+def signingPropertyNames = ['primalIndexStoreFile', 'primalIndexStorePassword', 'primalIndexKeyAlias', 'primalIndexKeyPassword']
+def hasSigningProperties = signingPropertyNames.every { project.hasProperty(it) }
+
 android {
     namespace = "ch.damiansegginger.primalindex"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -22,8 +29,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasSigningProperties) {
+            release {
+                storeFile file(project.findProperty('primalIndexStoreFile') as String)
+                storePassword project.findProperty('primalIndexStorePassword') as String
+                keyAlias project.findProperty('primalIndexKeyAlias') as String
+                keyPassword project.findProperty('primalIndexKeyPassword') as String
+            }
+        }
+    }
     buildTypes {
         release {
+            if (hasSigningProperties) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

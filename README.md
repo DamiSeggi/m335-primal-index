@@ -21,7 +21,7 @@ Mobile Android-App (Ionic/Angular mit Capacitor) zur Bewertung von Lebensmitteln
 
 ## Funktionen
 
-- **Scanner:** Barcode-Scan mit der Gerätekamera (MLKit, nur nativ) oder manuelle EAN-Eingabe. Der Suchen-Button ist nur bei vorhandener Eingabe aktiv.
+- **Scanner:** Barcode-Scan mit der Gerätekamera (MLKit, nur nativ) oder manuelle EAN-Eingabe. Der Suchen-Button ist nur bei vorhandener Eingabe aktiv. Manuell eingegebene Codes werden vor dem Abruf validiert (nur Ziffern, Länge 8/12/13, GS1-Prüfziffer); bei Fehlern erscheint eine konkrete Meldung direkt unter dem Eingabefeld und als Toast.
 - **Produkt-Modal:** Anzeige von Score (farbkodiert grün/gelb/rot), Nutri-Score, Nährwerten pro 100 g/ml und Zusatzstoffen als Chips. Notizfeld zum Hinzufügen/Bearbeiten einer eigenen Notiz. Das **«X» oben rechts speichert und schliesst**, das **«✓» speichert ohne zu schliessen**.
 - **History:** Liste aller gespeicherten Produkte mit Suche (Name, Notiz, Barcode), Sortierung nach Datum oder Score, Anzeige von Score, Nutri-Score, Notiz und Scan-Datum. Tippen auf einen Eintrag öffnet das Modal zur Notizbearbeitung. Löschen über das «X» mit Bestätigungsdialog.
 - **Settings:** Anzeige des Netzwerkstatus (Online/Offline), manueller Dark-Mode-Schalter (wird lokal gespeichert), Anzeige und Löschen des lokalen Caches.
@@ -161,6 +161,9 @@ src/
       network.service.ts          Online-Status (Signal)
     models/
       product.model.ts            Typen (ScannedProduct, NutritionData, ...)
+    utils/
+      ean-validator.ts            EAN-Validierung inkl. GS1-Prüfziffer
+      nutriscore.ts               Nutri-Score-Gültigkeit und Farben
     tabs/          Bottom-Tab-Bar (Settings, Scanner, History)
   environments/    Supabase-Konfiguration
 android/           Native Android-Anwendung (Capacitor/Gradle)
@@ -180,4 +183,4 @@ android/           Native Android-Anwendung (Capacitor/Gradle)
 
 - **«Kamera-Scan nur auf Android/iOS verfügbar»:** Erwartet im Browser. Die App nativ im Emulator oder auf einem Gerät starten oder die manuelle EAN-Eingabe verwenden.
 - **Emulator wird nicht gefunden:** Pfad zum SDK prüfen bzw. `adb devices` ausführen (das `platform-tools`-Verzeichnis muss im `PATH` sein oder mit vollem Pfad aufgerufen werden).
-- **Warnung «exceeded maximum budget» beim Build:** Bekannte SCSS-Budget-Warnung der Scan-Page; der Build ist trotzdem erfolgreich.
+- **Warnung «exceeded maximum budget» beim Build:** Bekannte SCSS-Budget-Warnung der Scan- und History-Page; der Build ist trotzdem erfolgreich.
